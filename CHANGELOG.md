@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e este projeto adota [Semantic Versioning (SemVer)](https://semver.org/lang/pt-BR/).
 
+## [0.1.2] - 2026-12-29
+
+### Corrigido
+- **Codex voltando para `0% resetado` ao reabrir o app ou clicar no tray:** leituras passivas antigas de `rollout-*.jsonl` (ou vazias) não sobrescrevem mais o snapshot ao vivo mais recente obtido via `codex app-server` (`shouldApplyPassiveSnapshot`).
+- Adicionados testes unitários cobrindo preservação de snapshot ao vivo vs. atualização por log local mais recente.
+
 ## [0.1.1] - 2026-12-29
 
 ### Corrigido

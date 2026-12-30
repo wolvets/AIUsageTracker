@@ -14,6 +14,15 @@ import type { AccountProfile, AppStatePayload, QuotaSnapshot } from './types';
 export type AlertCallback = (title: string, body: string) => void;
 export type StateChangeCallback = (state: AppStatePayload) => void;
 
+export function shouldApplyPassiveSnapshot(
+  previous: QuotaSnapshot | undefined,
+  incoming: QuotaSnapshot,
+): boolean {
+  if (!previous || previous.windows.length === 0) return true;
+  if (incoming.windows.length === 0) return false;
+  return incoming.updatedAt >= previous.updatedAt;
+}
+
 export function computeTrayLevel(
   accounts: AccountProfile[],
   snapshots: Record<string, QuotaSnapshot>,
@@ -182,14 +191,19 @@ export class ProviderManager {
   async refreshAccountPassive(account: AccountProfile): Promise<void> {
     if (!account.enabled) return;
     try {
+      const previous = this.store.getSnapshots()[account.id];
       if (account.provider === 'codex') {
         const snap = readCodexQuotaSnapshot(account);
-        this.saveSnapshot(account, snap);
-        this.emitState();
+        if (shouldApplyPassiveSnapshot(previous, snap)) {
+          this.saveSnapshot(account, snap);
+          this.emitState();
+        }
       } else if (account.provider === 'claude') {
         const snap = await readClaudeQuotaSnapshotAsync(account, this.store.snapshotsDir);
-        this.saveSnapshot(account, snap);
-        this.emitState();
+        if (shouldApplyPassiveSnapshot(previous, snap)) {
+          this.saveSnapshot(account, snap);
+          this.emitState();
+        }
       }
     } catch (err) {
       console.error(`[ProviderManager] Erro ao atualizar ${account.name}:`, err);
@@ -200,10 +214,17 @@ export class ProviderManager {
     for (const account of this.store.getAccounts()) {
       if (!account.enabled) continue;
       try {
+        const previous = this.store.getSnapshots()[account.id];
         if (account.provider === 'codex') {
-          this.saveSnapshot(account, readCodexQuotaSnapshot(account));
+          const snap = readCodexQuotaSnapshot(account);
+          if (shouldApplyPassiveSnapshot(previous, snap)) {
+            this.saveSnapshot(account, snap);
+          }
         } else if (account.provider === 'claude') {
-          this.saveSnapshot(account, await readClaudeQuotaSnapshotAsync(account, this.store.snapshotsDir));
+          const snap = await readClaudeQuotaSnapshotAsync(account, this.store.snapshotsDir);
+          if (shouldApplyPassiveSnapshot(previous, snap)) {
+            this.saveSnapshot(account, snap);
+          }
         }
       } catch (err) {
         console.error(`[ProviderManager] Erro ao atualizar ${account.name}:`, err);
