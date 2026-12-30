@@ -14,7 +14,7 @@ import {
   parseCodexAppServerRateLimits,
   parseCodexRolloutContent,
 } from '../electron/providers/codexAdapter';
-import { computeTrayLevel } from '../electron/providers/providerManager';
+import { computeTrayLevel, shouldApplyPassiveSnapshot } from '../electron/providers/providerManager';
 import type { AccountProfile, QuotaSnapshot } from '../electron/providers/types';
 
 describe('codexAdapter - parseCodexRolloutContent', () => {
@@ -307,5 +307,48 @@ describe('computeTrayLevel', () => {
       windows: [{ id: 'five_hour', label: '5h', usedPercent: 78, resetsAt: now + 60_000 }],
     };
     expect(computeTrayLevel([acc], { '1': activeWarn }, now)).toBe('warn');
+  });
+});
+
+describe('shouldApplyPassiveSnapshot', () => {
+  const baseLive: QuotaSnapshot = {
+    accountId: 'codex-1',
+    provider: 'codex',
+    status: 'ok',
+    source: 'codex app-server',
+    windows: [{ id: 'five_hour', label: '5h', usedPercent: 40, resetsAt: 2_000_000_000_000 }],
+    updatedAt: 1_800_000_000_000,
+  };
+
+  it('não sobrescreve snapshot ao vivo mais recente com rollout.jsonl antigo', () => {
+    const stalePassive: QuotaSnapshot = {
+      ...baseLive,
+      source: 'rollout.jsonl',
+      windows: [{ id: 'five_hour', label: '5h', usedPercent: 95, resetsAt: 1_790_000_000_000 }],
+      updatedAt: 1_790_000_000_000,
+    };
+    expect(shouldApplyPassiveSnapshot(baseLive, stalePassive)).toBe(false);
+  });
+
+  it('aplica leitura passiva quando o log local é mais recente', () => {
+    const newerPassive: QuotaSnapshot = {
+      ...baseLive,
+      source: 'rollout.jsonl',
+      updatedAt: 1_800_000_060_000,
+    };
+    expect(shouldApplyPassiveSnapshot(baseLive, newerPassive)).toBe(true);
+  });
+
+  it('não limpa snapshot válido com leitura passiva vazia', () => {
+    const emptyPassive: QuotaSnapshot = {
+      accountId: 'codex-1',
+      provider: 'codex',
+      status: 'waiting',
+      source: 'rollout.jsonl',
+      windows: [],
+      updatedAt: 1_900_000_000_000,
+    };
+    expect(shouldApplyPassiveSnapshot(baseLive, emptyPassive)).toBe(false);
+    expect(shouldApplyPassiveSnapshot(undefined, emptyPassive)).toBe(true);
   });
 });
