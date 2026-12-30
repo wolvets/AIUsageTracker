@@ -44,7 +44,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div>
             <p className="text-[12px] font-medium text-white/90">Fundo transparente</p>
             <p className="text-[10.5px] text-white/45">
-              Efeito vidro borrado na moldura externa
+              Moldura externa translúcida (cartões sempre opacos)
             </p>
           </div>
           <input

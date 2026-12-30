@@ -40,6 +40,20 @@ export default function App() {
     };
   }, []);
 
+  // Ticker de 1s ativo apenas enquanto houver algum cooldown em andamento
+  const hasActiveCooldown = useMemo(() => {
+    if (!state) return false;
+    return Object.values(state.snapshots).some(
+      (s) => typeof s.cooldownUntil === 'number' && s.cooldownUntil > nowMs,
+    );
+  }, [state, nowMs]);
+
+  useEffect(() => {
+    if (!hasActiveCooldown) return;
+    const cooldownTimer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(cooldownTimer);
+  }, [hasActiveCooldown]);
+
   // Ajusta a altura do popover automaticamente para caber todas as contas visíveis
   useEffect(() => {
     if (!state) return;
@@ -117,21 +131,17 @@ export default function App() {
     return (
       <div
         style={getThemeStyle('obsidian', true)}
-        className="flex h-full items-center justify-center rounded-none border border-white/[0.10] bg-[var(--ia-shell-bg)] text-xs text-white/50"
+        className="flex h-full items-center justify-center rounded-2xl border border-white/[0.11] bg-[var(--ia-shell-bg)] text-xs text-white/50"
       >
         Carregando...
       </div>
     );
   }
 
-  const isTransparent = state.settings.transparentMode !== false;
-
   return (
     <div
       style={getThemeStyle(state.settings.themeColor, state.settings.transparentMode)}
-      className={`flex h-full flex-col overflow-hidden border border-white/[0.10] bg-[var(--ia-shell-bg)] text-white/95 ${
-        isTransparent ? 'rounded-none' : 'rounded-2xl'
-      }`}
+      className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.11] bg-[var(--ia-shell-bg)] text-white/95"
     >
       {view === 'accounts' ? (
         <AccountsModal

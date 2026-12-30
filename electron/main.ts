@@ -289,7 +289,6 @@ function createWindow(): void {
     alwaysOnTop: true,
     transparent: true,
     backgroundColor: '#00000000',
-    backgroundMaterial: store.getSettings().transparentMode !== false ? 'acrylic' : 'none',
     hasShadow: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -390,13 +389,6 @@ function registerIpcHandlers(): void {
     if (typeof partial.launchAtStartup === 'boolean') {
       applyStartupSetting(updated.launchAtStartup);
       rebuildTrayMenu();
-    }
-    if (typeof partial.transparentMode === 'boolean' && popoverWindow && !popoverWindow.isDestroyed()) {
-      try {
-        popoverWindow.setBackgroundMaterial(updated.transparentMode ? 'acrylic' : 'none');
-      } catch {
-        // Ignora se o sistema operacional não suportar backgroundMaterial
-      }
     }
     manager.emitState();
     return manager.getState();

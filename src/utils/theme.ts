@@ -74,7 +74,7 @@ export function getThemeStyle(
   transparentMode: boolean | undefined,
 ): React.CSSProperties {
   const palette = getThemePalette(themeColor);
-  const alpha = transparentMode === false ? 1 : 0.58;
+  const alpha = transparentMode === false ? 1 : 0.74;
   return {
     ['--ia-shell-bg' as string]: `rgba(${palette.shellRgb}, ${alpha})`,
     ['--ia-card-bg' as string]: palette.cardBg,
