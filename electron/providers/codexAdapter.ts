@@ -465,7 +465,7 @@ export class CodexOnDemandAdapter {
             jsonrpc: '2.0',
             id: 1,
             method: 'initialize',
-            params: { clientInfo: { name: 'ai-usage-tracker', version: '0.1.0' } },
+            params: { clientInfo: { name: 'ai-usage-tracker', version: '0.1.1' } },
           })}\n`,
         );
       } catch {

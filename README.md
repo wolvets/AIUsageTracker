@@ -10,10 +10,12 @@ Aplicativo para **Windows System Tray** (bandeja do sistema, próximo ao relógi
 
 ## Download
 
-Baixe a versão mais recente na página de [Releases](https://github.com/wolvets/AIUsageTracker/releases):
+Baixe sempre a versão mais recente na página de [Releases](https://github.com/wolvets/AIUsageTracker/releases/latest):
 
-- **Versão portátil (sem instalação):** `AI Usage Tracker 0.1.0.exe`
-- **Instalador Windows (NSIS):** `AI Usage Tracker Setup 0.1.0.exe`
+- **Versão portátil (sem instalação):** `AI Usage Tracker <versão>.exe`
+- **Instalador Windows (NSIS):** `AI Usage Tracker Setup <versão>.exe`
+
+Veja o histórico completo de alterações em [CHANGELOG.md](CHANGELOG.md).
 
 > **Aviso do Windows SmartScreen:** por ser um executável indie sem certificado comercial de assinatura de código, o Windows pode exibir *"O Windows protegeu seu computador"*. Clique em **Mais informações → Executar assim mesmo**.
 
@@ -25,7 +27,7 @@ Baixe a versão mais recente na página de [Releases](https://github.com/wolvets
 - **Auto-detecção inicial:** identifica automaticamente perfis `.codex*`, `.claude*` e o CLI `agy` na primeira abertura.
 - **Visual nativo Windows 11:**
   - Logos oficiais de **OpenAI**, **Claude** e **Google Antigravity**.
-  - **Cartões 100% opacos** para máxima legibilidade, com opção de **Fundo transparente (vidro borrado / Acrylic)** na moldura externa.
+  - **Cartões 100% opacos** para máxima legibilidade, com opção de **Fundo transparente** na moldura externa.
   - **5 temas de cor:** `Obsidiana`, `Azul Noite`, `Violeta`, `Esmeralda` e `Âmbar`.
   - **Altura dinâmica:** a janela cresce ou encolhe automaticamente ancorada acima do relógio para caber todas as contas visíveis.
 - **Atualização rápida e paralela:** todos os provedores atualizam em paralelo e cada card exibe os novos dados assim que fica pronto.
@@ -129,6 +131,12 @@ npm run build:win
 └── tests/
     └── adapters.test.ts         # Testes unitários dos parsers e regras
 ```
+
+---
+
+## Contribuição e Versionamento
+
+Consulte [CONTRIBUTING.md](CONTRIBUTING.md) para o fluxo recomendado com **branches**, **`git worktree`**, **Conventional Commits** e **Semantic Versioning (SemVer)**.
 
 ---
 
